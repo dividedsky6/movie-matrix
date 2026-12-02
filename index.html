@@ -517,6 +517,9 @@ body.modal-open { overflow: hidden; }
 .rating-none { grid-column: 1 / -1; font-size: 10.5px; font-style: italic; color: #9AA6B4; }
 .show-rating { font-size: 10.5px; color: #FFD27A; }
 #ratings .chip[aria-pressed="true"] { background: linear-gradient(180deg, rgba(255, 220, 140, .9), rgba(220, 160, 40, .8)); border-color: #FFE6A8; color: #2A1A00; box-shadow: 0 0 12px rgba(255, 200, 90, .55); }
+.sync-note { margin: 0; font-size: 12px; color: #9BE88F; }
+.sync-note:empty { display: none; }
+.sync-note.warn { color: #FFD27A; }
 /* reset filters */
 .reset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding-top: 6px; border-top: 1px dashed rgba(255,255,255,.18); }
 .reset-filters { padding: 9px 18px; font-weight: 600; }
@@ -699,7 +702,8 @@ body { background-attachment: scroll !important; }
       </div>
       <div class="step">
         <h3>2. Watchlist</h3>
-        <p>Your Dec 1 export is built in. To update it, go to Letterboxd <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Settings &rarr; Data &rarr; Export your data</a> and drop the ZIP or <code>watchlist.csv</code> here.</p>
+        <p>Your watchlist syncs from Letterboxd automatically every 6 hours, so new films show up on their own. If you ever want to load one by hand, export it from Letterboxd <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">Settings &rarr; Data &rarr; Export your data</a> and drop the ZIP or <code>watchlist.csv</code> here.</p>
+          <p class="sync-note" id="sync-note"></p>
         <label class="drop" id="drop" for="file">
           Drop ZIP or watchlist.csv here, or click to choose
           <input type="file" id="file" accept=".zip,.csv,text/csv,application/zip" hidden>
@@ -2755,19 +2759,60 @@ Date,Name,Year,Letterboxd URI
 
   $('showings-clear').onclick = () => { state.lineup = []; saveLineup(); renderLineup(); syncShowButtons(); };
 
+  /* ---------- Letterboxd sync ---------- */
+  // A GitHub job copies the public watchlist into watchlist.json every 6 hours.
+  // raw.githubusercontent.com has it within minutes of each sync; the site copy is the fallback.
+  const SYNC_URLS = ['https://raw.githubusercontent.com/dividedsky6/movie-matrix/main/', ''];
+  async function getJSON(name) {
+    for (const base of SYNC_URLS) {
+      try {
+        const r = await fetch(base + name + '?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) return await r.json();
+      } catch {}
+    }
+    return null;
+  }
+  const fmtWhen = iso => new Date(iso).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  async function loadSynced() {
+    const [j, status] = await Promise.all([getJSON('watchlist.json'), getJSON('sync-status.json')]);
+    const note = $('sync-note');
+    if (status && note) {
+      note.textContent = status.ok
+        ? `Letterboxd sync is working (checks every 6 hours).`
+        : `The last Letterboxd sync didn't work: ${status.message}. Your list stays as it was; it will try again in a few hours.`;
+      note.classList.toggle('warn', !status.ok);
+    }
+    if (!j || !Array.isArray(j.films) || !j.films.length || !j.synced) return;
+    const src = store.get('listSource', null);
+    if (src && sourceDate(src) >= j.synced) return;
+    const films = j.films.filter(f => f && f.name && f.uri)
+      .map(f => ({ name: String(f.name), year: String(f.year || ''), uri: String(f.uri) }));
+    if (!films.length) return;
+    const before = new Set(state.films.map(f => f.uri));
+    const added = films.filter(f => !before.has(f.uri)).length;
+    const removed = state.films.length - films.filter(f => before.has(f.uri)).length;
+    state.films = films;
+    store.set('films', films);
+    store.set('listSource', { kind: 'sync', synced: j.synced });
+    $('list-state').textContent = `${films.length} films, synced from Letterboxd ${fmtWhen(j.synced)}.`;
+    refreshFilters();
+    if (!state.picks.length) await ring();
+    if (added || removed) setStatus(`Watchlist updated from Letterboxd: ${added} added, ${removed} removed.`);
+    if (state.key && added) { const go = () => state.busy ? setTimeout(go, 1000) : enrichAll(); go(); }
+  }
+
   /* ---------- Start ---------- */
   renderLengths();
   refreshFilters();
   syncCount();
-  // Use the built-in list if this device has none, has an older built-in one,
-  // or has a file uploaded before this built-in export was made.
+  // Newest list wins: the Letterboxd sync (watchlist.json), the built-in export,
+  // or a file dropped into Setup. Dates are ISO strings, so they compare as text.
+  const sourceDate = src => !src ? '' : src.kind === 'upload' ? src.at : src.kind === 'sync' ? src.synced : (src.exported || '');
   (() => {
     const builtin = document.getElementById('builtin-watchlist');
     if (!builtin || !state.films.length) return;
     const src = store.get('listSource', null), exported = builtin.dataset.exported || '';
-    const newer = !src
-      || (src.kind === 'builtin' && src.exported !== exported)
-      || (src.kind === 'upload' && exported && src.at < exported);
+    const newer = !src || (exported && exported > sourceDate(src));
     if (!newer) return;
     let films = [];
     try { films = filmsFromCSV(builtin.textContent.trim()); } catch {}
@@ -2777,8 +2822,12 @@ Date,Name,Year,Letterboxd URI
     store.set('listSource', { kind: 'builtin', exported });
     refreshFilters();
   })();
+  setTimeout(loadSynced, 0);
   if (state.films.length) {
-    $('list-state').textContent = `${state.films.length} films loaded.`;
+    const src0 = store.get('listSource', null);
+    $('list-state').textContent = src0 && src0.kind === 'sync'
+      ? `${state.films.length} films, synced from Letterboxd ${fmtWhen(src0.synced)}.`
+      : `${state.films.length} films loaded.`;
     if (state.key) enrichAll(); else ring();
   } else {
     const builtin = document.getElementById('builtin-watchlist');
