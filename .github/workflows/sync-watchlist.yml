@@ -1,0 +1,52 @@
+name: Sync Letterboxd watchlist
+
+on:
+  schedule:
+    # every 6 hours (times are UTC)
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/sync_watchlist.py"
+      - ".github/workflows/sync-watchlist.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-watchlist
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read the watchlist from Letterboxd
+        id: sync
+        continue-on-error: true
+        run: python scripts/sync_watchlist.py dividedsky watchlist.json
+
+      - name: Save changes
+        run: |
+          git add watchlist.json sync-status.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync watchlist from Letterboxd"
+          git push
+
+      - name: Report a failed read
+        if: steps.sync.outcome == 'failure'
+        run: |
+          cat sync-status.json || true
+          exit 1
