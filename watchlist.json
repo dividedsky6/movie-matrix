@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-04T02:45:37Z",
+"synced": "2026-12-04T07:52:06Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4571,6 +4571,46 @@
 "name": "Seized",
 "year": "2026",
 "uri": "https://boxd.it/ZsYY"
+},
+{
+"name": "Night Game",
+"year": "1989",
+"uri": "https://boxd.it/2Xtk"
+},
+{
+"name": "10 to Midnight",
+"year": "1983",
+"uri": "https://boxd.it/1GFG"
+},
+{
+"name": "Code of Silence",
+"year": "1985",
+"uri": "https://boxd.it/1D0g"
+},
+{
+"name": "The Two Jakes",
+"year": "1990",
+"uri": "https://boxd.it/1gIE"
+},
+{
+"name": "Thoroughbreds",
+"year": "2017",
+"uri": "https://boxd.it/dVHQ"
+},
+{
+"name": "No Man's Land",
+"year": "1987",
+"uri": "https://boxd.it/1dWy"
+},
+{
+"name": "Masquerade",
+"year": "1988",
+"uri": "https://boxd.it/Y5k"
+},
+{
+"name": "Kiss of Death",
+"year": "1995",
+"uri": "https://boxd.it/226S"
 }
 ]
 }
