@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-04T07:52:06Z",
+"synced": "2026-12-05T07:40:42Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4611,6 +4611,16 @@
 "name": "Kiss of Death",
 "year": "1995",
 "uri": "https://boxd.it/226S"
+},
+{
+"name": "Boys Go to Jupiter",
+"year": "2024",
+"uri": "https://boxd.it/KVrO"
+},
+{
+"name": "Sorry, Baby",
+"year": "2025",
+"uri": "https://boxd.it/JKNi"
 }
 ]
 }
