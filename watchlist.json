@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-05T07:40:42Z",
+"synced": "2026-12-07T13:48:16Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4621,6 +4621,11 @@
 "name": "Sorry, Baby",
 "year": "2025",
 "uri": "https://boxd.it/JKNi"
+},
+{
+"name": "Holiday Ever After: A Disney World Wish Come True",
+"year": "2026",
+"uri": "https://boxd.it/ZqBe"
 }
 ]
 }
