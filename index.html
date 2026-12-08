@@ -609,8 +609,10 @@ html.news .top > * + * { margin-top: 10px; }
 html.news .np-mast { display: block; position: relative; container-type: inline-size; }
 html.news .np-lock { margin: 0; }
 html.news .np-lock svg { display: block; width: 100%; height: auto; overflow: visible; }
-html.news .np-lock text { font-family: "Righteous", sans-serif; fill: url(#np-stripes); stroke: #FFFBEA; stroke-width: 3.5; paint-order: stroke; }
-html.news .np-lock text.np-sub { font-family: "Archivo Black", sans-serif; fill: url(#np-stripes-sm); stroke-width: 1.8; }
+html.news .np-lock .np-big { font-family: "Righteous", sans-serif; }
+html.news .np-lock .np-sub { font-family: "Archivo Black", sans-serif; }
+html.news .np-outline text { fill: none; stroke: #FFFBEA; stroke-width: 5; stroke-linejoin: round; }
+html.news .np-outline text.np-sub { stroke-width: 2.6; }
 html.news .np-prices { position: absolute; top: 0; right: 0; width: 25%; display: flex; flex-direction: column; align-items: flex-end; text-align: right; font-size: max(8.5px, 1.75cqw); line-height: 1.4; white-space: nowrap; }
 html.news .np-month { font-family: "Alfa Slab One", serif; font-size: max(10px, 2.9cqw); line-height: 1.1; margin-bottom: .45em; }
 html.news .np-foot { margin-top: 12px; display: flex; justify-content: space-between; gap: 4px 20px; flex-wrap: wrap; font-size: clamp(11px, 1.3vw, 15px); letter-spacing: .04em; }
@@ -783,12 +785,16 @@ html:not(.news) .theme-pick .btn[aria-pressed="true"] { box-shadow: 0 0 0 2px rg
         <h1 class="np-title" style="margin:0">
           <svg viewBox="0 0 1000 404" role="img" aria-label="Movie Matrix">
             <defs>
-              <pattern id="np-stripes" data-period="21" data-on=".62" width="10" height="21" patternUnits="userSpaceOnUse"><rect width="10" height="13" fill="#FFFBEA" shape-rendering="crispEdges"/></pattern>
-              <pattern id="np-stripes-sm" data-period="9" data-on=".6" width="10" height="9" patternUnits="userSpaceOnUse"><rect width="10" height="5.4" fill="#FFFBEA" shape-rendering="crispEdges"/></pattern>
+              <clipPath id="np-clip-big"><text class="np-big" x="0" y="146" font-size="201">MOVIE</text><text class="np-big" x="0" y="319" font-size="201">MATRIX</text></clipPath>
+              <clipPath id="np-clip-sub"><text class="np-sub" x="0" y="398" font-size="67.5">LETTERBOXD/DIVIDEDSKY</text></clipPath>
             </defs>
-            <text x="0" y="146" font-size="201">MOVIE</text>
-            <text x="0" y="319" font-size="201">MATRIX</text>
-            <text class="np-sub" x="0" y="398" font-size="67.5">LETTERBOXD/DIVIDEDSKY</text>
+            <g clip-path="url(#np-clip-big)"><rect x="0" y="0" width="1000" height="335" fill="#FFFBEA"/><g class="np-gaps" data-top="0" data-bottom="335" data-period="21" data-on=".62"></g></g>
+            <g clip-path="url(#np-clip-sub)"><rect x="0" y="335" width="1000" height="69" fill="#FFFBEA"/><g class="np-gaps" data-top="335" data-bottom="404" data-period="9" data-on=".6"></g></g>
+            <g class="np-outline">
+              <text class="np-big" x="0" y="146" font-size="201">MOVIE</text>
+              <text class="np-big" x="0" y="319" font-size="201">MATRIX</text>
+              <text class="np-sub" x="0" y="398" font-size="67.5">LETTERBOXD/DIVIDEDSKY</text>
+            </g>
           </svg>
         </h1>
         <div class="np-prices"><span class="np-month" id="np-month">December 2026</span><span>Picks: Free</span><span>Repeats: Never</span><span class="np-p3">Late Fees: Never</span></div>
@@ -2663,13 +2669,14 @@ Date,Name,Year,Letterboxd URI
   function crispStripes() {
     const svg = document.querySelector('.np-lock svg'); if (!svg) return;
     const r = svg.getBoundingClientRect(); if (!r.width) return;
-    const dpr = window.devicePixelRatio || 1, k = r.width * dpr / 1000;
-    const off = (Math.ceil(r.top * dpr) - r.top * dpr) / k;
-    svg.querySelectorAll('pattern[data-period]').forEach(p => {
-      const P = Math.max(3, Math.round(+p.dataset.period * k));
-      const on = Math.min(P - 1, Math.max(2, Math.round(P * +p.dataset.on)));
-      p.setAttribute('height', P / k); p.setAttribute('y', off);
-      p.firstElementChild.setAttribute('height', on / k);
+    const dpr = window.devicePixelRatio || 1, k = r.width * dpr / 1000, top = r.top * dpr;
+    svg.querySelectorAll('.np-gaps').forEach(g => {
+      const P = Math.max(3, Math.round(+g.dataset.period * k));
+      const on = Math.min(P - 1, Math.max(2, Math.round(P * +g.dataset.on)));
+      const y0 = Math.ceil(top + +g.dataset.top * k), y1 = top + +g.dataset.bottom * k;
+      let html = '';
+      for (let y = y0 + on; y < y1; y += P) html += `<rect x="0" y="${(y - top) / k}" width="1000" height="${(P - on) / k}" fill="#1F1D1A"/>`;
+      g.innerHTML = html;
     });
   }
   crispStripes();
