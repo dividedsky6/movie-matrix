@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-07T19:53:13Z",
+"synced": "2026-12-08T13:44:47Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -3078,11 +3078,6 @@
 "uri": "https://boxd.it/6ioc"
 },
 {
-"name": "Funeral in Berlin",
-"year": "1966",
-"uri": "https://boxd.it/1dVK"
-},
-{
 "name": "Breakdown: 1975",
 "year": "2025",
 "uri": "https://boxd.it/Z2yq"
@@ -3111,11 +3106,6 @@
 "name": "The Cat and the Canary",
 "year": "1939",
 "uri": "https://boxd.it/1GcY"
-},
-{
-"name": "Night Train to Munich",
-"year": "1940",
-"uri": "https://boxd.it/YZs"
 },
 {
 "name": "Pusher",
@@ -4621,6 +4611,16 @@
 "name": "Holiday Ever After: A Disney World Wish Come True",
 "year": "2026",
 "uri": "https://boxd.it/ZqBe"
+},
+{
+"name": "Now, Voyager",
+"year": "1942",
+"uri": "https://boxd.it/1gvq"
+},
+{
+"name": "Looking for Mr. Goodbar",
+"year": "1977",
+"uri": "https://boxd.it/17BO"
 }
 ]
 }
