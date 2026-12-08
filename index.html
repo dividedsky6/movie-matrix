@@ -781,14 +781,14 @@ html:not(.news) .theme-pick .btn[aria-pressed="true"] { box-shadow: 0 0 0 2px rg
     <div class="np-mast">
       <div class="np-lock">
         <h1 class="np-title" style="margin:0">
-          <svg viewBox="0 0 1000 382" role="img" aria-label="Movie Matrix">
+          <svg viewBox="0 0 1000 404" role="img" aria-label="Movie Matrix">
             <defs>
-              <pattern id="np-stripes" width="10" height="21" patternUnits="userSpaceOnUse"><rect width="10" height="13" fill="#FFFBEA"/></pattern>
-              <pattern id="np-stripes-sm" width="10" height="9" patternUnits="userSpaceOnUse"><rect width="10" height="5.5" fill="#FFFBEA"/></pattern>
+              <pattern id="np-stripes" data-period="21" data-on=".62" width="10" height="21" patternUnits="userSpaceOnUse"><rect width="10" height="13" fill="#FFFBEA" shape-rendering="crispEdges"/></pattern>
+              <pattern id="np-stripes-sm" data-period="9" data-on=".6" width="10" height="9" patternUnits="userSpaceOnUse"><rect width="10" height="5.4" fill="#FFFBEA" shape-rendering="crispEdges"/></pattern>
             </defs>
-            <text x="2" y="141" font-size="194" textLength="716" lengthAdjust="spacingAndGlyphs">MOVIE</text>
-            <text x="2" y="306" font-size="194" textLength="984" lengthAdjust="spacingAndGlyphs">MATRIX</text>
-            <text class="np-sub" x="2" y="376" font-size="66" textLength="990" lengthAdjust="spacingAndGlyphs">LETTERBOXD/DIVIDEDSKY</text>
+            <text x="0" y="146" font-size="201">MOVIE</text>
+            <text x="0" y="319" font-size="201">MATRIX</text>
+            <text class="np-sub" x="0" y="398" font-size="67.5">LETTERBOXD/DIVIDEDSKY</text>
           </svg>
         </h1>
         <div class="np-prices"><span class="np-month" id="np-month">December 2026</span><span>Picks: Free</span><span>Repeats: Never</span><span class="np-p3">Late Fees: Never</span></div>
@@ -2655,9 +2655,27 @@ Date,Name,Year,Letterboxd URI
     store.set('theme', t);
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === 'y2k' ? '#000000' : '#F8F5D7';
     document.querySelectorAll('.theme-pick .btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === t)));
+    if (typeof crispStripes === 'function') requestAnimationFrame(crispStripes);
   }
   document.querySelectorAll('.theme-pick .btn').forEach(b => b.onclick = () => applyTheme(b.dataset.theme));
   applyTheme(store.get('theme', 'news') === 'y2k' ? 'y2k' : 'news');
+  // Keep the masthead stripes on whole device pixels so they stay sharp at any size.
+  function crispStripes() {
+    const svg = document.querySelector('.np-lock svg'); if (!svg) return;
+    const r = svg.getBoundingClientRect(); if (!r.width) return;
+    const dpr = window.devicePixelRatio || 1, k = r.width * dpr / 1000;
+    const off = (Math.ceil(r.top * dpr) - r.top * dpr) / k;
+    svg.querySelectorAll('pattern[data-period]').forEach(p => {
+      const P = Math.max(3, Math.round(+p.dataset.period * k));
+      const on = Math.min(P - 1, Math.max(2, Math.round(P * +p.dataset.on)));
+      p.setAttribute('height', P / k); p.setAttribute('y', off);
+      p.firstElementChild.setAttribute('height', on / k);
+    });
+  }
+  crispStripes();
+  window.addEventListener('resize', crispStripes);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(crispStripes);
+
   $('np-month').textContent = new Date().toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   $('norepeat').onclick = () => { state.noRepeat = !state.noRepeat; store.set('noRepeat', state.noRepeat); updateSeen(); };
   $('seen-clear').onclick = () => { state.seen.clear(); saveSeen(); setStatus('Starting fresh: every film is back in the draw.'); };
