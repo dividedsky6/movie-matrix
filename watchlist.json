@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-09T14:11:07Z",
+"synced": "2026-12-09T19:30:41Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4616,6 +4616,11 @@
 "name": "Helen of Troy",
 "year": "1956",
 "uri": "https://boxd.it/WlK"
+},
+{
+"name": "In a Holidaze",
+"year": "2026",
+"uri": "https://boxd.it/Zdu0"
 }
 ]
 }
