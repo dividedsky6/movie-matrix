@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-08T13:44:47Z",
+"synced": "2026-12-09T08:32:34Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4418,11 +4418,6 @@
 "uri": "https://boxd.it/1o7c"
 },
 {
-"name": "Comfort and Joy",
-"year": "1984",
-"uri": "https://boxd.it/1lEW"
-},
-{
 "name": "Gregory's Girl",
 "year": "1980",
 "uri": "https://boxd.it/1BpI"
@@ -4621,6 +4616,11 @@
 "name": "Looking for Mr. Goodbar",
 "year": "1977",
 "uri": "https://boxd.it/17BO"
+},
+{
+"name": "Helen of Troy",
+"year": "1956",
+"uri": "https://boxd.it/WlK"
 }
 ]
 }
