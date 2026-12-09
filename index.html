@@ -660,6 +660,7 @@ html.news .chip[aria-pressed="true"], html.news #lengths .chip[aria-pressed="tru
 html.news .chip small { opacity: .7; }
 html.news .stepper output { background: #FFFBEA !important; color: #1F1D1A !important; border: 3px solid #1F1D1A !important; box-shadow: none !important; text-shadow: none !important; font-family: "Alfa Slab One", serif !important; border-radius: 0 !important; }
 .top-mystery { display: none; }
+.chip-sep { flex-basis: 100%; margin-top: 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
 html.news .top-mystery {
   display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 0; padding: 10px 14px; cursor: pointer; text-align: left;
   background: #FFFBEA; color: #1F1D1A; border: 3px solid #1F1D1A; box-shadow: 5px 5px 0 #C9A227; font: inherit;
@@ -1985,11 +1986,12 @@ Date,Name,Year,Letterboxd URI
     return best;
   }
   async function details(type, id) {
-    const d = await tmdb('/' + type + '/' + id, { append_to_response: 'watch/providers' });
+    const d = await tmdb('/' + type + '/' + id, { append_to_response: 'watch/providers,keywords' });
     const tv = type === 'tv';
     const date = tv ? d.first_air_date : d.release_date;
     return { v: META_V, id: d.id, tv, poster: d.poster_path || null, runtime: tv ? null : (d.runtime || null),
       genres: (d.genres || []).map(g => g.name), overview: d.overview || '',
+      kw: ((d.keywords && (d.keywords.keywords || d.keywords.results)) || []).map(k => k.name.toLowerCase()),
       providers: parseProviders(d['watch/providers']), pAt: Date.now(),
       mTitle: tv ? d.name : d.title, mYear: date ? +date.slice(0, 4) : null,
       rating: d.vote_average ? Math.round(d.vote_average * 10) / 10 : null, votes: d.vote_count || 0 };
@@ -2030,7 +2032,7 @@ Date,Name,Year,Letterboxd URI
   }
   async function enrichAll() {
     if (state.busy || !state.key || !state.films.length) return;
-    const todo = state.films.filter(f => { const m = state.meta[f.uri]; return !m || (m.v !== META_V && !m.manual) || (m.id && m.votes === undefined); });
+    const todo = state.films.filter(f => { const m = state.meta[f.uri]; return !m || (m.v !== META_V && !m.manual) || (m.id && (m.votes === undefined || !m.kw)); });
     if (!todo.length) { updateEnrichText(); if (!state.picks.length) ring(); return; }
     state.busy = true;
     const total = todo.length; let done = 0, authFail = false, netFail = 0, ok = 0, lastErr = '';
@@ -2046,8 +2048,8 @@ Date,Name,Year,Letterboxd URI
         const f = queue.shift();
         try {
           const old = state.meta[f.uri];
-          if (old && old.id && old.votes === undefined && (old.v === META_V || old.manual)) {
-            // already matched: just fetch the details again to add the rating
+          if (old && old.id && (old.votes === undefined || !old.kw) && (old.v === META_V || old.manual)) {
+            // already matched: just fetch the details again to add the rating and keywords
             const d = await details(old.tv ? 'tv' : 'movie', old.id);
             if (old.manual) d.manual = true;
             state.meta[f.uri] = d;
@@ -2107,10 +2109,41 @@ Date,Name,Year,Letterboxd URI
     const m = state.meta[f.uri];
     return !!m && !m.miss && L.test(m.runtime);
   }
+  // Extra "genres" TMDB doesn't have, built from each film's TMDB keywords.
+  const THEMES = [
+    ['Holiday', /christmas|holiday|thanksgiving|new year|hanukkah|easter|santa claus|valentine'?s day|fourth of july|4th of july/],
+    ['Halloween', /halloween|trick or treat/],
+    ['Summer', /^summer$|summer camp|summer vacation|summer break/],
+    ['Sports', /\bsports?\b|boxing|boxer|baseball|basketball|american football|soccer|ice hockey|tennis|golf|wrestling|olympic|surfing|skateboarding|athlete|horse racing|car race/],
+    ['Biopic', /biography|biopic/],
+    ['True Story', /based on (a )?true story|based on real events|true crime/],
+    ['Musical', /\bmusical\b/],
+    ['Coming of Age', /coming of age/],
+    ['Heist', /heist|bank robbery|robbery/],
+    ['Spy', /\bspy\b|espionage|secret agent/],
+    ['Road Trip', /road trip|road movie/],
+    ['Noir', /noir/],
+    ['Martial Arts', /martial arts|kung fu|karate|wuxia/],
+    ['Superhero', /superhero/],
+    ['Time Travel', /time travel|time loop/],
+    ['Dystopia', /dystopia|post-apocalyptic/],
+    ['Space', /outer space|space travel|astronaut|spacecraft|space station/],
+    ['Slasher', /slasher/],
+    ['Dark Comedy', /dark comedy|black comedy/],
+    ['Rom-Com', /romantic comedy/],
+    ['Cult Classic', /cult film|cult classic/],
+  ];
+  const themeCache = new WeakMap();
+  function themesOf(m) {
+    if (!m || !m.kw) return [];
+    let t = themeCache.get(m);
+    if (!t) { t = THEMES.filter(([, re]) => m.kw.some(k => re.test(k))).map(([n]) => n); themeCache.set(m, t); }
+    return t;
+  }
   function genreOk(f) {
     if (!state.genres.size) return true;
     const m = state.meta[f.uri];
-    return !!m && !m.miss && m.genres.some(g => state.genres.has(g));
+    return !!m && !m.miss && (m.genres.some(g => state.genres.has(g)) || themesOf(m).some(g => state.genres.has(g)));
   }
   const decadeOf = f => (f.year && /^\d{4}$/.test(f.year) ? Math.floor(+f.year / 10) * 10 : null);
   function decadeOk(f) {
@@ -2172,8 +2205,15 @@ Date,Name,Year,Letterboxd URI
   }
   function renderGenres() {
     const counts = {};
-    for (const f of state.films) { const m = state.meta[f.uri]; if (m && m.genres) m.genres.forEach(g => counts[g] = (counts[g] || 0) + 1); }
+    const tcounts = {};
+    for (const f of state.films) {
+      const m = state.meta[f.uri]; if (!m || m.miss) continue;
+      if (m.genres) m.genres.forEach(g => counts[g] = (counts[g] || 0) + 1);
+      themesOf(m).forEach(g => tcounts[g] = (tcounts[g] || 0) + 1);
+    }
     const names = Object.keys(counts).sort();
+    const themes = THEMES.map(t => t[0]).filter(n => tcounts[n]);
+    Object.assign(counts, tcounts);
     const box = $('genres'); box.textContent = '';
     if (!names.length) { box.appendChild(el('p', 'empty-note', 'Genres appear once film details have loaded.')); return; }
     for (const g of [...state.genres]) if (!counts[g]) state.genres.delete(g);
@@ -2182,7 +2222,9 @@ Date,Name,Year,Letterboxd URI
     all.setAttribute('aria-pressed', String(!state.genres.size));
     all.onclick = () => { state.genres.clear(); store.set('genres', []); renderGenres(); updateRegister(); };
     box.appendChild(all);
-    for (const g of names) {
+    const items = themes.length ? [...names, null, ...themes] : names;
+    for (const g of items) {
+      if (g === null) { box.appendChild(el('span', 'chip-sep', 'Themes · from TMDB keywords')); continue; }
       const b = el('button', 'chip', g);
       b.type = 'button';
       b.appendChild(el('small', null, counts[g]));
