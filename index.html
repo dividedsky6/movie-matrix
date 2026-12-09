@@ -607,7 +607,7 @@ html.news .brand { display: block; }
 html.news .top { height: auto !important; min-height: 0 !important; }
 html.news .top > * + * { margin-top: 10px; }
 html.news .np-mast { display: block; position: relative; container-type: inline-size; }
-html.news .np-lock { margin: 0; }
+html.news .np-lock { margin: 0; max-width: 620px; }
 html.news .np-lock svg { display: block; width: 100%; height: auto; overflow: visible; }
 html.news .np-lock .np-big { font-family: "Righteous", sans-serif; }
 html.news .np-lock .np-sub { font-family: "Archivo Black", sans-serif; }
@@ -2617,7 +2617,7 @@ Date,Name,Year,Letterboxd URI
     if (!state.films.length) { ring(); return; }
     const btn = $('mystery');
     btn.disabled = true; $('ring').disabled = true;
-    window.scrollTo(0, 0);
+    toPicks();
     state.mysteryMode = true;
     // Pure draw: every one of your films has the same chance, every time. Ignores filters and No repeats.
     const film = state.films[randInt(state.films.length)];
@@ -2633,7 +2633,7 @@ Date,Name,Year,Letterboxd URI
     }
     state.picks = [film];
     renderWindows(false);
-    window.scrollTo(0, 0);
+    toPicks();
     setStatus("");
     btn.disabled = false; $('ring').disabled = false;
     freshenStreaming();
@@ -2650,7 +2650,13 @@ Date,Name,Year,Letterboxd URI
   $('minus').onclick = () => { state.count = Math.max(1, state.count - 1); syncCount(); };
   $('plus').onclick = () => { state.count = Math.min(10, state.count + 1); syncCount(); };
   // Pressing PICK (button or P key) always jumps to the top so the new picks are in view.
-  async function pickAndShow() { window.scrollTo(0, 0); await ring(); window.scrollTo(0, 0); }
+  // Jump to the picks themselves (just under the header), not the very top of the page.
+  function toPicks() {
+    const bay = document.querySelector('.bay');
+    const y = bay ? Math.max(0, bay.getBoundingClientRect().top + window.scrollY - 10) : 0;
+    window.scrollTo(0, y);
+  }
+  async function pickAndShow() { toPicks(); await ring(); toPicks(); }
   $('ring').onclick = pickAndShow;
   $('mystery').onclick = mystery;
   $('mystery-top').onclick = mystery;
