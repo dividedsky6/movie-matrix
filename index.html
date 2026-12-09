@@ -2110,28 +2110,61 @@ Date,Name,Year,Letterboxd URI
     return !!m && !m.miss && L.test(m.runtime);
   }
   // Extra "genres" TMDB doesn't have, built from each film's TMDB keywords.
+  // [name, keyword pattern, group]. Matched against each film's TMDB keywords (lowercase).
   const THEMES = [
-    ['Holiday', /christmas|holiday|thanksgiving|new year|hanukkah|easter|santa claus|valentine'?s day|fourth of july|4th of july/],
-    ['Halloween', /halloween|trick or treat/],
-    ['Summer', /^summer$|summer camp|summer vacation|summer break/],
-    ['Sports', /\bsports?\b|boxing|boxer|baseball|basketball|american football|soccer|ice hockey|tennis|golf|wrestling|olympic|surfing|skateboarding|athlete|horse racing|car race/],
-    ['Biopic', /biography|biopic/],
-    ['True Story', /based on (a )?true story|based on real events|true crime/],
-    ['Musical', /\bmusical\b/],
-    ['Coming of Age', /coming of age/],
-    ['Heist', /heist|bank robbery|robbery/],
-    ['Spy', /\bspy\b|espionage|secret agent/],
-    ['Road Trip', /road trip|road movie/],
-    ['Noir', /noir/],
-    ['Martial Arts', /martial arts|kung fu|karate|wuxia/],
-    ['Superhero', /superhero/],
-    ['Time Travel', /time travel|time loop/],
-    ['Dystopia', /dystopia|post-apocalyptic/],
-    ['Space', /outer space|space travel|astronaut|spacecraft|space station/],
-    ['Slasher', /slasher/],
-    ['Dark Comedy', /dark comedy|black comedy/],
-    ['Rom-Com', /romantic comedy/],
-    ['Cult Classic', /cult film|cult classic/],
+    ['Holiday', /christmas|holiday|thanksgiving|new year|hanukkah|easter|santa claus|valentine'?s day|fourth of july|4th of july/, 'Occasions'],
+    ['Halloween', /halloween|trick or treat/, 'Occasions'],
+    ['Summer', /^summer$|summer camp|summer vacation|summer break/, 'Occasions'],
+    ['Fun', /lighthearted|playful|whimsical|joyful|cheerful|feel[- ]good|amused|exuberant|hilarious|slapstick|buddy comedy|party|madcap|zany|screwball/, 'Moods'],
+    ['Cozy', /comforting|wholesome|heartwarming|cozy|gentle|small town charm/, 'Moods'],
+    ['Tearjerker', /tearjerker|melancholy|heartbreaking|grief|bittersweet|tragic/, 'Moods'],
+    ['Mind-Bender', /mindfuck|mind[- ]bending|twist ending|surreal|nonlinear|alternate reality|reality vs fantasy|psychological/, 'Moods'],
+    ['Edge of Your Seat', /suspenseful|tense|nail[- ]biter|cat and mouse|race against time/, 'Moods'],
+    ['Inspiring', /inspirational|uplifting|hopeful|underdog/, 'Moods'],
+    ['Satire', /satire|satirical|parody|spoof/, 'Comedy & style'],
+    ['Dark Comedy', /dark comedy|black comedy/, 'Comedy & style'],
+    ['Rom-Com', /romantic comedy/, 'Comedy & style'],
+    ['Buddy', /buddy/, 'Comedy & style'],
+    ['Mockumentary', /mockumentary/, 'Comedy & style'],
+    ['Stoner', /stoner|marijuana|cannabis/, 'Comedy & style'],
+    ['Noir', /noir/, 'Comedy & style'],
+    ['Cult Classic', /cult film|cult classic/, 'Comedy & style'],
+    ['Arthouse', /avant[- ]garde|experimental|art house|arthouse|slow cinema/, 'Comedy & style'],
+    ['Musical', /\bmusical\b/, 'Comedy & style'],
+    ['Found Footage', /found footage/, 'Comedy & style'],
+    ['Sports', /\bsports?\b|boxing|boxer|baseball|basketball|american football|soccer|ice hockey|tennis|golf|wrestling|olympic|surfing|skateboarding|athlete|horse racing|car race/, 'Stories'],
+    ['Biopic', /biography|biopic/, 'Stories'],
+    ['True Story', /based on (a )?true story|based on real events|true crime/, 'Stories'],
+    ['Book Adaptation', /based on (a )?(novel|book|short story)/, 'Stories'],
+    ['Coming of Age', /coming of age/, 'Stories'],
+    ['High School', /high school/, 'Stories'],
+    ['Heist', /heist|bank robbery|robbery/, 'Stories'],
+    ['Mob', /mafia|gangster|organized crime|mobster|crime boss/, 'Stories'],
+    ['Hitman', /hitman|hit man|assassin|contract killer/, 'Stories'],
+    ['Detective', /detective|private investigator|whodunit|murder mystery/, 'Stories'],
+    ['Serial Killer', /serial killer/, 'Stories'],
+    ['Revenge', /revenge|vengeance/, 'Stories'],
+    ['Prison', /prison|jail/, 'Stories'],
+    ['Courtroom', /courtroom|court case|trial|lawyer/, 'Stories'],
+    ['Spy', /\bspy\b|espionage|secret agent/, 'Stories'],
+    ['Road Trip', /road trip|road movie/, 'Stories'],
+    ['Survival', /survival|stranded|castaway/, 'Stories'],
+    ['Disaster', /disaster|tsunami|earthquake|volcano/, 'Stories'],
+    ['Wedding', /wedding/, 'Stories'],
+    ['Car Chase', /car chase|street racing|car racing|getaway driver/, 'Stories'],
+    ['Martial Arts', /martial arts|kung fu|karate|wuxia/, 'Stories'],
+    ['Superhero', /superhero/, 'Stories'],
+    ['Monsters', /monster|kaiju|creature|zombie|vampire|werewolf/, 'Stories'],
+    ['Slasher', /slasher/, 'Stories'],
+    ['Time Travel', /time travel|time loop/, 'Stories'],
+    ['Dystopia', /dystopia|post-apocalyptic/, 'Stories'],
+    ['Space', /outer space|space travel|astronaut|spacecraft|space station/, 'Stories'],
+    ['Los Angeles', /los angeles|hollywood/, 'Places'],
+    ['New York', /new york/, 'Places'],
+    ['Small Town', /small town/, 'Places'],
+    ['Paris', /paris/, 'Places'],
+    ['London', /london/, 'Places'],
+    ['Directed by a Woman', /woman director|female director/, 'Behind the camera'],
   ];
   const themeCache = new WeakMap();
   function themesOf(m) {
@@ -2212,7 +2245,8 @@ Date,Name,Year,Letterboxd URI
       themesOf(m).forEach(g => tcounts[g] = (tcounts[g] || 0) + 1);
     }
     const names = Object.keys(counts).sort();
-    const themes = THEMES.map(t => t[0]).filter(n => tcounts[n]);
+    const themes = [];
+    for (const [n, , grp] of THEMES) if (tcounts[n]) { if (!themes.some(t => t && t.sep === grp)) themes.push({ sep: grp }); themes.push(n); }
     Object.assign(counts, tcounts);
     const box = $('genres'); box.textContent = '';
     if (!names.length) { box.appendChild(el('p', 'empty-note', 'Genres appear once film details have loaded.')); return; }
@@ -2222,9 +2256,9 @@ Date,Name,Year,Letterboxd URI
     all.setAttribute('aria-pressed', String(!state.genres.size));
     all.onclick = () => { state.genres.clear(); store.set('genres', []); renderGenres(); updateRegister(); };
     box.appendChild(all);
-    const items = themes.length ? [...names, null, ...themes] : names;
+    const items = [...names, ...themes];
     for (const g of items) {
-      if (g === null) { box.appendChild(el('span', 'chip-sep', 'Themes · from TMDB keywords')); continue; }
+      if (typeof g === 'object') { box.appendChild(el('span', 'chip-sep', g.sep)); continue; }
       const b = el('button', 'chip', g);
       b.type = 'button';
       b.appendChild(el('small', null, counts[g]));
