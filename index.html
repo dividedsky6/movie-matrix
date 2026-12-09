@@ -660,6 +660,8 @@ html.news .chip[aria-pressed="true"], html.news #lengths .chip[aria-pressed="tru
 html.news .chip small { opacity: .7; }
 html.news .stepper output { background: #FFFBEA !important; color: #1F1D1A !important; border: 3px solid #1F1D1A !important; box-shadow: none !important; text-shadow: none !important; font-family: "Alfa Slab One", serif !important; border-radius: 0 !important; }
 .top-mystery { display: none; }
+.lcd .dir { display: block; font-size: 12px; opacity: .85; }
+html.news .lcd .dir { font-family: "Oswald", sans-serif; font-weight: 500; font-size: 13px; letter-spacing: .03em; text-transform: uppercase; color: #4B4A47; opacity: 1; }
 .chip-sep { flex-basis: 100%; margin-top: 8px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
 html.news .top-mystery {
   display: flex; align-items: center; gap: 12px; width: 100%; margin: 12px 0 0; padding: 10px 14px; cursor: pointer; text-align: left;
@@ -1986,12 +1988,13 @@ Date,Name,Year,Letterboxd URI
     return best;
   }
   async function details(type, id) {
-    const d = await tmdb('/' + type + '/' + id, { append_to_response: 'watch/providers,keywords' });
+    const d = await tmdb('/' + type + '/' + id, { append_to_response: 'watch/providers,keywords' + (type === 'tv' ? '' : ',credits') });
     const tv = type === 'tv';
     const date = tv ? d.first_air_date : d.release_date;
     return { v: META_V, id: d.id, tv, poster: d.poster_path || null, runtime: tv ? null : (d.runtime || null),
       genres: (d.genres || []).map(g => g.name), overview: d.overview || '',
       kw: ((d.keywords && (d.keywords.keywords || d.keywords.results)) || []).map(k => k.name.toLowerCase()),
+      dir: tv ? (d.created_by || []).map(p => p.name).slice(0, 2) : [...new Set(((d.credits && d.credits.crew) || []).filter(p => p.job === 'Director').map(p => p.name))].slice(0, 2),
       providers: parseProviders(d['watch/providers']), pAt: Date.now(),
       mTitle: tv ? d.name : d.title, mYear: date ? +date.slice(0, 4) : null,
       rating: d.vote_average ? Math.round(d.vote_average * 10) / 10 : null, votes: d.vote_count || 0 };
@@ -2032,7 +2035,7 @@ Date,Name,Year,Letterboxd URI
   }
   async function enrichAll() {
     if (state.busy || !state.key || !state.films.length) return;
-    const todo = state.films.filter(f => { const m = state.meta[f.uri]; return !m || (m.v !== META_V && !m.manual) || (m.id && (m.votes === undefined || !m.kw)); });
+    const todo = state.films.filter(f => { const m = state.meta[f.uri]; return !m || (m.v !== META_V && !m.manual) || (m.id && (m.votes === undefined || !m.kw || !m.dir)); });
     if (!todo.length) { updateEnrichText(); if (!state.picks.length) ring(); return; }
     state.busy = true;
     const total = todo.length; let done = 0, authFail = false, netFail = 0, ok = 0, lastErr = '';
@@ -2048,7 +2051,7 @@ Date,Name,Year,Letterboxd URI
         const f = queue.shift();
         try {
           const old = state.meta[f.uri];
-          if (old && old.id && (old.votes === undefined || !old.kw) && (old.v === META_V || old.manual)) {
+          if (old && old.id && (old.votes === undefined || !old.kw || !old.dir) && (old.v === META_V || old.manual)) {
             // already matched: just fetch the details again to add the rating and keywords
             const d = await details(old.tv ? 'tv' : 'movie', old.id);
             if (old.manual) d.manual = true;
@@ -2332,6 +2335,7 @@ Date,Name,Year,Letterboxd URI
     lcd.appendChild(el('span', 'no', 'SLOT ' + String(i + 1).padStart(2, '0')));
     lcd.appendChild(el('span', 'title', film ? film.name : '-- EMPTY --'));
     lcd.appendChild(el('span', 'meta', film ? metaLine(film) : 'Press PICK'));
+    { const m = film && state.meta[film.uri]; if (m && m.dir && m.dir.length) lcd.appendChild(el('span', 'dir', (m.tv ? 'Created by ' : 'Dir. ') + m.dir.join(' & '))); }
     if (film) {
       const rr = el('button', 'reroll');
       rr.type = 'button'; rr.title = 'Swap this slot for another film'; rr.setAttribute('aria-label', `Swap ${film.name} for another film`);
@@ -2452,6 +2456,7 @@ Date,Name,Year,Letterboxd URI
       const txt = el('div', 'show-txt');
       txt.appendChild(el('span', 'show-title', f.name));
       txt.appendChild(el('span', 'show-meta', metaLine(f)));
+      { const m = state.meta[f.uri]; if (m && m.dir && m.dir.length) txt.appendChild(el('span', 'show-meta', 'Dir. ' + m.dir.join(' & '))); }
       if (m && m.rating != null && (m.votes || 0) >= MIN_VOTES) txt.appendChild(el('span', 'show-rating', '★ ' + m.rating.toFixed(1) + ' on TMDB'));
       const p = m && m.providers;
       if (p && p.stream && p.stream.length) txt.appendChild(el('span', 'show-stream', 'On ' + p.stream.slice(0, 2).map(s => s.name).join(', ')));
@@ -2977,7 +2982,7 @@ Date,Name,Year,Letterboxd URI
       x.textAlign = align;
       x.fillStyle = '#FFFFFF'; x.font = `${big ? 56 : 46}px "VT323", monospace`;
       ty = wrapText(x, f.name, tx, ty, maxW, big ? 50 : 42, 2);
-      const bits = [f.year, m.runtime ? m.runtime + ' min' : null, m.rating != null && (m.votes || 0) >= MIN_VOTES ? 'TMDB ' + m.rating.toFixed(1) : null, (m.genres || []).slice(0, 1).join('') || null].filter(Boolean);
+      const bits = [f.year, m.dir && m.dir.length ? 'Dir. ' + m.dir[0] : null, m.runtime ? m.runtime + ' min' : null, m.rating != null && (m.votes || 0) >= MIN_VOTES ? 'TMDB ' + m.rating.toFixed(1) : null, (m.genres || []).slice(0, 1).join('') || null].filter(Boolean);
       x.fillStyle = '#C6CFDA'; x.font = `${big ? 26 : 22}px "IBM Plex Mono", monospace`;
       ty = wrapText(x, bits.join(' · '), tx, ty + 4, maxW, big ? 34 : 30, big ? 2 : 1);
       const p = m.providers;
@@ -3129,7 +3134,7 @@ Date,Name,Year,Letterboxd URI
       const ts = big ? 44 : 30;
       x.font = `${ts}px "Alfa Slab One", serif`;
       ty = wrapText(x, f.name.toUpperCase(), tx, ty, maxW, ts * 1.05, big ? 2 : 3);
-      const bits = [f.year, m.runtime ? m.runtime + ' MIN' : null, m.rating != null && (m.votes || 0) >= MIN_VOTES ? '★ ' + m.rating.toFixed(1) : null, (m.genres || []).slice(0, 1).join('') || null].filter(Boolean);
+      const bits = [f.year, m.dir && m.dir.length ? 'DIR. ' + m.dir[0] : null, m.runtime ? m.runtime + ' MIN' : null, m.rating != null && (m.votes || 0) >= MIN_VOTES ? '★ ' + m.rating.toFixed(1) : null, (m.genres || []).slice(0, 1).join('') || null].filter(Boolean);
       x.fillStyle = NP.grey; x.font = `500 ${big ? 28 : 24}px "Oswald", sans-serif`;
       ty = wrapText(x, bits.join(' · ').toUpperCase(), tx, ty + 6, maxW, big ? 36 : 30, big ? 1 : 2);
       const p = m.providers;
