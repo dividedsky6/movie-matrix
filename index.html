@@ -2979,15 +2979,175 @@ Date,Name,Year,Letterboxd URI
     }
     return c;
   }
+
+  /* Newsprint share card: cream paper, marquee dots, striped masthead, posters in color. */
+  const NP = { ink: '#1F1D1A', cream: '#FFFBEA', paper: '#F8F5D7', mustard: '#C9A227', grey: '#4B4A47' };
+  function npStriped(x, text, px, py, size, font, period, onFrac) {
+    // cream letters with ink stripes and a cream outline, on an ink background
+    x.save();
+    x.font = `${size}px ${font}`; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    const w = x.measureText(text).width;
+    const off = document.createElement('canvas'); off.width = Math.ceil(w + size); off.height = Math.ceil(size * 1.4);
+    const o = off.getContext('2d'); o.font = x.font; o.textBaseline = 'alphabetic';
+    const base = Math.round(size * 1.1);
+    o.fillStyle = NP.cream; o.fillText(text, size * .1, base);
+    o.globalCompositeOperation = 'source-atop'; o.fillStyle = NP.ink;
+    const P = Math.max(4, Math.round(period)), on = Math.round(P * onFrac);
+    for (let yy = base - Math.round(size * .74); yy < off.height; yy += P) o.fillRect(0, yy + on, off.width, P - on);
+    o.globalCompositeOperation = 'source-over';
+    o.strokeStyle = NP.cream; o.lineWidth = Math.max(2, size * .028); o.lineJoin = 'round'; o.strokeText(text, size * .1, base);
+    x.drawImage(off, px - size * .1, py - base);
+    x.restore();
+    return w;
+  }
+  function npDots(x, x0, y0, x1, y1, step, r) {
+    x.fillStyle = NP.ink;
+    for (let yy = y0 + step / 2; yy < y1; yy += step) for (let xx = x0 + step / 2; xx < x1; xx += step) { x.beginPath(); x.arc(xx, yy, r, 0, Math.PI * 2); x.fill(); }
+  }
+  async function drawShareCardNews(fmt, withPosters) {
+    const W = 1080, H = fmt === 'story' ? 1920 : 1350;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d');
+    try { await Promise.all(['100px "Righteous"', '40px "Alfa Slab One"', 'italic 40px "Archivo Black"', '40px "Archivo Black"', '500 24px "Oswald"', '700 24px "Oswald"', '24px "Courier Prime"', '700 24px "Courier Prime"'].map(f => document.fonts.load(f))); } catch {}
+    const films = state.lineup.map(filmByUri).filter(Boolean);
+    const posters = withPosters
+      ? await Promise.all(films.map(f => { const m = state.meta[f.uri]; return m && m.poster ? loadImg('https://image.tmdb.org/t/p/w500' + m.poster) : null; }))
+      : films.map(() => null);
+    const mono = '"Courier Prime", "Courier New", monospace';
+
+    // paper with a marquee of dots around the edge
+    x.fillStyle = NP.paper; x.fillRect(0, 0, W, H);
+    npDots(x, 0, 0, W, H, 26, 6.5);
+    const pad = 44;
+    rrect(x, pad, pad, W - pad * 2, H - pad * 2, 34); x.fillStyle = NP.paper; x.fill();
+
+    // masthead
+    const mx = pad + 18, mw = W - (pad + 18) * 2, my = pad + 18;
+    const capBig = fmt === 'story' ? 104 : 72, fs = Math.round(capBig / .71), gap = Math.round(capBig * .2);
+    const subFs = Math.round(fs * .3);
+    const mh = 40 + capBig * 2 + gap + 22 + subFs * .72 + 34;
+    rrect(x, mx, my, mw, mh, 24); x.fillStyle = NP.ink; x.fill();
+    const lx = mx + 36; let ly = my + 40 + capBig;
+    npStriped(x, 'MOVIE', lx, ly, fs, '"Righteous", sans-serif', fs * .105, .62);
+    ly += gap + capBig;
+    const mw2 = npStriped(x, 'MATRIX', lx, ly, fs, '"Righteous", sans-serif', fs * .105, .62);
+    ly += 22 + Math.round(subFs * .72);
+    x.font = `${subFs}px "Archivo Black", sans-serif`;
+    const subText = 'LETTERBOXD/DIVIDEDSKY';
+    const subFit = Math.min(subFs, Math.floor(subFs * mw2 / x.measureText(subText).width));
+    npStriped(x, subText, lx, ly, subFit, '"Archivo Black", sans-serif', subFit * .2, .6);
+    // right column: date and prices
+    const rx = mx + mw - 36;
+    x.textAlign = 'right'; x.fillStyle = NP.cream;
+    x.font = `${fmt === 'story' ? 50 : 42}px "Alfa Slab One", serif`;
+    x.fillText(new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric' }), rx, my + 40 + capBig * .7);
+    x.font = `${fmt === 'story' ? 26 : 22}px ${mono}`;
+    const yr = my + 40 + capBig * .7 + (fmt === 'story' ? 52 : 44);
+    [new Date().toLocaleDateString(undefined, { weekday: 'long' }), 'Admission: Free', 'Late Fees: Never'].forEach((t, i) => x.fillText(t, rx, yr + i * (fmt === 'story' ? 36 : 31)));
+
+    // heading
+    let y = my + mh + (fmt === 'story' ? 110 : 84);
+    const feat = `${films.length} FEATURE${films.length === 1 ? '' : 'S'}`;
+    x.font = `700 ${fmt === 'story' ? 28 : 24}px ${mono}`;
+    const featW = x.measureText(feat).width;
+    let hs = fmt === 'story' ? 92 : 70;
+    for (; hs > 40; hs -= 2) { x.font = `italic ${hs}px "Archivo Black", sans-serif`; if (x.measureText("Today's Showings").width + featW + 40 <= mw - 12) break; }
+    x.textAlign = 'left'; x.fillStyle = NP.ink;
+    x.fillText("Today's Showings", mx + 6, y);
+    x.textAlign = 'right'; x.font = `700 ${fmt === 'story' ? 28 : 24}px ${mono}`;
+    x.fillText(feat, mx + mw - 6, y - 8);
+    y += fmt === 'story' ? 36 : 28;
+    for (let bx = mx + 8; bx <= mx + mw - 8; bx += 18) { x.beginPath(); x.arc(bx, y, 4, 0, Math.PI * 2); x.fill(); }
+    const top = y + (fmt === 'story' ? 44 : 34);
+
+    // footer strip
+    const total = films.reduce((s, f) => s + ((state.meta[f.uri] || {}).runtime || 0), 0);
+    const unknown = films.some(f => !(state.meta[f.uri] || {}).runtime);
+    const fh = fmt === 'story' ? 118 : 96, fy = H - pad - 18 - fh;
+    rrect(x, mx, fy, mw, fh, 20); x.fillStyle = NP.ink; x.fill();
+    x.fillStyle = NP.cream; x.textAlign = 'center';
+    x.font = `${fmt === 'story' ? 40 : 34}px "Archivo Black", sans-serif`;
+    x.fillText((total ? `${fmtRuntime(total)}${unknown ? '+' : ''} OF MOVIES` : `${films.length} FILM${films.length === 1 ? '' : 'S'}`) + ' · OPEN LATE', W / 2, fy + fh * .48);
+    x.font = `${fmt === 'story' ? 24 : 21}px ${mono}`;
+    x.fillText('picked by Movie Matrix from letterboxd.com/dividedsky', W / 2, fy + fh * .8);
+    const bottom = fy - 30;
+
+    // films
+    const n = films.length;
+    const drawPoster = (i, px, py, pw, ph) => {
+      x.fillStyle = NP.ink; x.fillRect(px - 5, py - 5, pw + 10, ph + 10);
+      const img = posters[i];
+      if (img) x.drawImage(img, px, py, pw, ph);
+      else {
+        x.fillStyle = NP.cream; x.fillRect(px, py, pw, ph);
+        x.fillStyle = NP.ink; x.textAlign = 'center'; x.font = `${Math.round(pw * .12)}px "Alfa Slab One", serif`;
+        wrapText(x, films[i].name.toUpperCase(), px + pw / 2, py + ph * .4, pw - 24, pw * .14, 4);
+      }
+      const r = Math.max(26, Math.round(pw * .12)), bx = px + 4, by = py + 4;
+      x.beginPath(); x.arc(bx, by, r, 0, Math.PI * 2); x.fillStyle = NP.ink; x.fill();
+      x.lineWidth = 5; x.strokeStyle = NP.cream; x.stroke();
+      x.fillStyle = NP.cream; x.font = `${Math.round(r * 1.15)}px "Archivo Black", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(String(i + 1), bx, by + 2); x.textBaseline = 'alphabetic';
+    };
+    const filmText = (i, tx, ty, maxW, align, big) => {
+      const f = films[i], m = state.meta[f.uri] || {};
+      x.textAlign = align; x.fillStyle = NP.ink;
+      const ts = big ? 44 : 30;
+      x.font = `${ts}px "Alfa Slab One", serif`;
+      ty = wrapText(x, f.name.toUpperCase(), tx, ty, maxW, ts * 1.05, big ? 2 : 3);
+      const bits = [f.year, m.runtime ? m.runtime + ' MIN' : null, m.rating != null && (m.votes || 0) >= MIN_VOTES ? '★ ' + m.rating.toFixed(1) : null, (m.genres || []).slice(0, 1).join('') || null].filter(Boolean);
+      x.fillStyle = NP.grey; x.font = `500 ${big ? 28 : 24}px "Oswald", sans-serif`;
+      ty = wrapText(x, bits.join(' · ').toUpperCase(), tx, ty + 6, maxW, big ? 36 : 30, big ? 1 : 2);
+      const p = m.providers;
+      if (p) {
+        x.fillStyle = NP.ink; x.font = `700 ${big ? 24 : 21}px ${mono}`;
+        wrapText(x, p.stream && p.stream.length ? 'NOW STREAMING: ' + p.stream.slice(0, 2).map(s => s.name).join(', ') : (p.rentbuy ? 'RENT OR BUY' : 'NOT STREAMING'), tx, ty + 6, maxW, big ? 30 : 26, 2);
+      }
+    };
+    if (fmt === 'story') {
+      const rows = Math.max(n, 1), avail = bottom - top;
+      const rowH = Math.min(330, avail / rows), ph = rowH - 40, pw = ph * 2 / 3;
+      let ry = top + (avail - rowH * rows) / 2 + 12;
+      films.forEach((f, i) => {
+        const px = mx + 30;
+        drawPoster(i, px, ry, pw, ph);
+        filmText(i, px + pw + 40, ry + 50, mx + mw - (px + pw + 40) - 10, 'left', true);
+        ry += rowH;
+      });
+    } else {
+      const cols = n === 1 ? 1 : 2, rows = Math.ceil(n / cols), avail = bottom - top;
+      const cellW = (mw - 40 - (cols - 1) * 40) / cols;
+      const cellH = avail / Math.max(rows, 1);
+      if (n <= 2) {
+        // one row: poster left, details right, for each film stacked
+        const rowH = avail / Math.max(n, 1), ph = Math.min(rowH - 30, 420), pw = ph * 2 / 3;
+        films.forEach((f, i) => {
+          const ry = top + i * rowH + (rowH - ph) / 2, px = mx + 30;
+          drawPoster(i, px, ry, pw, ph);
+          filmText(i, px + pw + 40, ry + 46, mx + mw - (px + pw + 40) - 10, 'left', true);
+        });
+      } else {
+        const ph = Math.min(cellH - 34, 400), pw = ph * 2 / 3;
+        films.forEach((f, i) => {
+          const r = Math.floor(i / cols), ci = i % cols;
+          const cx0 = mx + 20 + ci * (cellW + 40), cy = top + r * cellH + (cellH - ph) / 2;
+          drawPoster(i, cx0 + 6, cy, pw, ph);
+          filmText(i, cx0 + pw + 30, cy + 40, cellW - pw - 34, 'left', false);
+        });
+      }
+    }
+    return c;
+  }
   const share = { fmt: 'post', blob: null, url: null, token: 0 };
   async function buildShare() {
     const token = ++share.token;
     $('share-note').textContent = 'Making your image…';
     $('share-img').removeAttribute('src');
-    let c = await drawShareCard(share.fmt, true), blob = null;
+    const drawCard = document.documentElement.classList.contains('news') ? drawShareCardNews : drawShareCard;
+    let c = await drawCard(share.fmt, true), blob = null;
     try { blob = await new Promise((res, rej) => { try { c.toBlob(b => b ? res(b) : rej(new Error('empty')), 'image/png'); } catch (e) { rej(e); } }); }
     catch {
-      c = await drawShareCard(share.fmt, false);
+      c = await drawCard(share.fmt, false);
       blob = await new Promise(res => c.toBlob(res, 'image/png'));
       $('share-note').textContent = "Posters couldn't be added to the image here, so titles are shown instead.";
     }
