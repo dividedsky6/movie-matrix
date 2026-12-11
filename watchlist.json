@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-10T08:34:57Z",
+"synced": "2026-12-11T02:06:38Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4313,11 +4313,6 @@
 "uri": "https://boxd.it/1M4m"
 },
 {
-"name": "Better Off Dead...",
-"year": "1985",
-"uri": "https://boxd.it/1PFU"
-},
-{
 "name": "A Nightmare on Elm Street 3: Dream Warriors",
 "year": "1987",
 "uri": "https://boxd.it/1X9W"
@@ -4616,6 +4611,11 @@
 "name": "In a Holidaze",
 "year": "2026",
 "uri": "https://boxd.it/Zdu0"
+},
+{
+"name": "Chronovisor",
+"year": "2026",
+"uri": "https://boxd.it/ZAnm"
 }
 ]
 }
