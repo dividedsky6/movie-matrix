@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-11T02:06:38Z",
+"synced": "2026-12-12T02:04:02Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4616,6 +4616,16 @@
 "name": "Chronovisor",
 "year": "2026",
 "uri": "https://boxd.it/ZAnm"
+},
+{
+"name": "Blast of Silence",
+"year": "1961",
+"uri": "https://boxd.it/1hVO"
+},
+{
+"name": "Christmas, Again",
+"year": "2014",
+"uri": "https://boxd.it/8P0w"
 }
 ]
 }
