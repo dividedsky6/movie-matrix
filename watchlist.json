@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-14T19:48:53Z",
+"synced": "2026-12-15T02:05:51Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4631,6 +4631,11 @@
 "name": "Holiday Affair",
 "year": "1949",
 "uri": "https://boxd.it/1wRM"
+},
+{
+"name": "The Furious",
+"year": "2025",
+"uri": "https://boxd.it/MQuM"
 }
 ]
 }
