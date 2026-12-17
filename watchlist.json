@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-17T01:26:23Z",
+"synced": "2026-12-17T07:26:44Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4646,6 +4646,41 @@
 "name": "Eloise at Christmastime",
 "year": "2003",
 "uri": "https://boxd.it/iDE"
+},
+{
+"name": "Guarding Stars",
+"year": "2026",
+"uri": "https://boxd.it/XOd2"
+},
+{
+"name": "The Baltimorons",
+"year": "2025",
+"uri": "https://boxd.it/SBYa"
+},
+{
+"name": "Your Christmas or Mine?",
+"year": "2022",
+"uri": "https://boxd.it/wIok"
+},
+{
+"name": "This Is Christmas",
+"year": "2022",
+"uri": "https://boxd.it/CVxQ"
+},
+{
+"name": "Genie",
+"year": "2023",
+"uri": "https://boxd.it/J73K"
+},
+{
+"name": "It Happened on Fifth Avenue",
+"year": "1947",
+"uri": "https://boxd.it/xZU"
+},
+{
+"name": "Desk Set",
+"year": "1957",
+"uri": "https://boxd.it/1y5K"
 }
 ]
 }
