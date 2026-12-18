@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-18T07:30:40Z",
+"synced": "2026-12-18T19:11:29Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4671,6 +4671,11 @@
 "name": "The Scarlet Pimpernel",
 "year": "1934",
 "uri": "https://boxd.it/1Aj0"
+},
+{
+"name": "La Gradiva",
+"year": "2026",
+"uri": "https://boxd.it/HGtE"
 }
 ]
 }
