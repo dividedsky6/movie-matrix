@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-18T01:25:46Z",
+"synced": "2026-12-18T07:30:40Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -1716,11 +1716,6 @@
 "name": "Northern Soul",
 "year": "2014",
 "uri": "https://boxd.it/9pTi"
-},
-{
-"name": "Lips Like Sugar",
-"year": "",
-"uri": "https://boxd.it/HwgK"
 },
 {
 "name": "Empire of the Sun",
@@ -4153,11 +4148,6 @@
 "uri": "https://boxd.it/1V6G"
 },
 {
-"name": "The Hound of the Baskervilles",
-"year": "1939",
-"uri": "https://boxd.it/1suY"
-},
-{
 "name": "The Adventures of Sherlock Holmes",
 "year": "1939",
 "uri": "https://boxd.it/1ICa"
@@ -4381,11 +4371,6 @@
 "name": "Kill the Jockey",
 "year": "2024",
 "uri": "https://boxd.it/FNA4"
-},
-{
-"name": "Scrooge",
-"year": "1951",
-"uri": "https://boxd.it/1QDg"
 },
 {
 "name": "Mayday",
@@ -4676,6 +4661,16 @@
 "name": "Desk Set",
 "year": "1957",
 "uri": "https://boxd.it/1y5K"
+},
+{
+"name": "Blue Skies",
+"year": "1946",
+"uri": "https://boxd.it/wy4"
+},
+{
+"name": "The Scarlet Pimpernel",
+"year": "1934",
+"uri": "https://boxd.it/1Aj0"
 }
 ]
 }
