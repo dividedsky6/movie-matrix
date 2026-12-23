@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-23T01:30:38Z",
+"synced": "2026-12-23T07:34:29Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -2773,11 +2773,6 @@
 "uri": "https://boxd.it/10ArA"
 },
 {
-"name": "Less Than Zero",
-"year": "1987",
-"uri": "https://boxd.it/1PAA"
-},
-{
 "name": "Architecton",
 "year": "2024",
 "uri": "https://boxd.it/KU6q"
@@ -4691,11 +4686,6 @@
 "name": "The Debut",
 "year": "2026",
 "uri": "https://boxd.it/Rw9k"
-},
-{
-"name": "Christmas Evil",
-"year": "1980",
-"uri": "https://boxd.it/1sgs"
 }
 ]
 }
