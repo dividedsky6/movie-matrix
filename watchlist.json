@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-23T07:34:29Z",
+"synced": "2026-12-23T23:15:49Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4686,6 +4686,11 @@
 "name": "The Debut",
 "year": "2026",
 "uri": "https://boxd.it/Rw9k"
+},
+{
+"name": "Seven Thieves",
+"year": "1960",
+"uri": "https://boxd.it/We"
 }
 ]
 }
