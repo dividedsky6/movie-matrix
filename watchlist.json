@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2026-12-27T13:39:38Z",
+"synced": "2026-12-28T06:58:27Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4696,6 +4696,21 @@
 "name": "The Eiger Sanction",
 "year": "1975",
 "uri": "https://boxd.it/1DUo"
+},
+{
+"name": "Horse Feathers",
+"year": "1932",
+"uri": "https://boxd.it/1P9E"
+},
+{
+"name": "North Dallas Forty",
+"year": "1979",
+"uri": "https://boxd.it/1mH8"
+},
+{
+"name": "Semi-Tough",
+"year": "1977",
+"uri": "https://boxd.it/23vk"
 }
 ]
 }
