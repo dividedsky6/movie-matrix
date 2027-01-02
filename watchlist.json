@@ -1,6 +1,6 @@
 {
 "user": "dividedsky",
-"synced": "2027-01-01T20:04:30Z",
+"synced": "2027-01-02T06:47:27Z",
 "films": [
 {
 "name": "The Heartbreak Kid",
@@ -4688,11 +4688,6 @@
 "uri": "https://boxd.it/17cO"
 },
 {
-"name": "Harry Potter and the Philosopher's Stone Yule Log",
-"year": "2026",
-"uri": "https://boxd.it/19lFU"
-},
-{
 "name": "The Eiger Sanction",
 "year": "1975",
 "uri": "https://boxd.it/1DUo"
@@ -4731,6 +4726,11 @@
 "name": "The Field",
 "year": "1990",
 "uri": "https://boxd.it/1iCy"
+},
+{
+"name": "Barfly",
+"year": "1987",
+"uri": "https://boxd.it/1V2a"
 }
 ]
 }
